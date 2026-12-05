@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # LibraCore — Library Management System
 
 A full-stack, responsive **Library Management System** built with **Vanilla HTML5, CSS3, and JavaScript** on the frontend, **Python Flask** on the backend, and persistent **CSV file storage**.
@@ -222,3 +223,6 @@ The test suite verifies:
 5. Returning books, overdue day calculations, duplicate return prevention, and stock restoration
 6. Dashboard KPIs, inventory formula consistency, most-issued rankings, and CSV/JSON exports
 7. Persistence across server restarts and recovery from corrupted CSV files
+=======
+# Library-Management-System
+>>>>>>> f14f13047b7688fef78e784fc237f6ad754cf3b7
