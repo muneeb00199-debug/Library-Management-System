@@ -94,7 +94,12 @@ Library_Management_System/
 
    ```powershell
    python -m venv .venv
+
    ```
+   ~~~~
+   Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+~~~
+
 
 3. **Activate the virtual environment**:
 
