@@ -1,7 +1,7 @@
 <<<<<<< HEAD
 # LibraCore — Library Management System
 
-A full-stack, responsive **Library Management System** built with **Vanilla HTML5, CSS3, and JavaScript** on the frontend, **Python Flask** on the backend, and persistent **CSV file storage**.
+A full-stack, responsive **Library Management System** built with **Vanilla HTML5, CSS3, and JavaScript** on the frontend, **Python Flask** on the backend, and persistent **SQLite database storage**.
 
 ---
 
@@ -21,7 +21,7 @@ A full-stack, responsive **Library Management System** built with **Vanilla HTML
 
 ## Project Overview
 
-LibraCore provides a modern SaaS-style library administration interface backed by a modular Flask REST API and thread-safe CSV storage. Every dashboard metric, inventory count, circulation transaction, and analytics chart is computed dynamically from persistent CSV records (`backend/data/books.csv` and `backend/data/transactions.csv`) with automatic inventory reconciliation.
+LibraCore provides a modern SaaS-style library administration interface backed by a modular Flask REST API and thread-safe SQLite storage. Every dashboard metric, inventory count, circulation transaction, and analytics chart is computed dynamically from persistent SQLite records (`backend/data/library.db`) with automatic inventory reconciliation.
 
 ---
 
@@ -35,7 +35,7 @@ LibraCore provides a modern SaaS-style library administration interface backed b
 - **Inventory Synchronization**: Tracks total, issued, available, low-stock, and out-of-stock titles using `Available Copies = Total Copies - Currently Issued Copies`.
 - **Most-Issued Books Analytics**: Custom SVG bar chart and category breakdown ranking top circulated titles in descending order.
 - **Transaction History & Reports**: Filterable ledger (`issued`, `overdue`, `returned`), live report previews, print support, and one-click CSV exports.
-- **Resilient CSV Storage**: Automatically creates missing CSV files, writes atomically via temporary files, backs up and recovers corrupted CSVs, and preserves data across server restarts.
+- **SQLite Storage**: Automatically creates `library.db`, stores books and transactions in database tables, imports existing CSV records once on first startup, and preserves data across server restarts.
 - **Modern Responsive UI**: Collapsible sidebar, mobile navigation drawer, light/dark theme toggle, accessible modals, confirmation dialogs, toast notifications, and offline connection handling.
 
 ---
@@ -44,7 +44,7 @@ LibraCore provides a modern SaaS-style library administration interface backed b
 
 - **Frontend**: HTML5, CSS3, Vanilla JavaScript (ES6+), Fetch API, inline SVG charts
 - **Backend**: Python 3, Flask, Flask-CORS (optional; built-in CORS header fallback included)
-- **Storage**: CSV files via Python's built-in `csv` module
+- **Storage**: SQLite via Python's built-in `sqlite3` module
 
 ---
 
@@ -75,10 +75,10 @@ Library_Management_System/
 │   │   ├── transaction_service.py
 │   │   └── analytics_service.py
 │   ├── utils/
-│   │   └── csv_handler.py
+│   │   ├── csv_handler.py  (legacy CSV import support)
+│   │   └── sqlite_handler.py
 │   └── data/
-│       ├── books.csv
-│       └── transactions.csv
+│       └── library.db  (created automatically)
 ├── tests/
 │   └── test_library_system.py
 ├── requirements.txt
@@ -94,12 +94,7 @@ Library_Management_System/
 
    ```powershell
    python -m venv .venv
-
    ```
-   ~~~~
-   Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-~~~
-
 
 3. **Activate the virtual environment**:
 
@@ -133,7 +128,7 @@ From the project root directory:
 python backend/app.py
 ```
 
-The server starts on `http://127.0.0.1:5000` and automatically initializes `backend/data/books.csv` and `backend/data/transactions.csv` if they do not exist.
+The server starts on `http://127.0.0.1:5000` and automatically initializes `backend/data/library.db` and its `books` and `transactions` tables. Existing CSV files are imported on first startup when the SQLite database is empty.
 
 ### 2. Open the Frontend
 
@@ -196,15 +191,15 @@ All endpoints return JSON (except CSV downloads) with standard HTTP status codes
 
 ---
 
-## CSV File Structure
+## Database Structure
 
-### `backend/data/books.csv`
+### `books` table in `backend/data/library.db`
 
 ```csv
 book_id,title,author,isbn,category,publisher,publication_year,total_copies,available_copies
 ```
 
-### `backend/data/transactions.csv`
+### `transactions` table in `backend/data/library.db`
 
 ```csv
 issue_id,book_id,borrower_id,borrower_name,issue_date,due_date,return_date,status
@@ -221,13 +216,13 @@ python -m pytest -v tests/test_library_system.py
 ```
 
 The test suite verifies:
-1. Automatic CSV initialization and `/api/health` diagnostics
+1. Automatic SQLite initialization and `/api/health` diagnostics
 2. Book creation, editing, deletion, input validation, and duplicate ISBN prevention
 3. Search across Book ID, Title, Author, ISBN, and Category
 4. Issuing books, 14-day due date defaults, out-of-stock guards, and active-loan delete protection
 5. Returning books, overdue day calculations, duplicate return prevention, and stock restoration
 6. Dashboard KPIs, inventory formula consistency, most-issued rankings, and CSV/JSON exports
-7. Persistence across server restarts and recovery from corrupted CSV files
+7. Persistence across server restarts using SQLite
 =======
 # Library-Management-System
 >>>>>>> f14f13047b7688fef78e784fc237f6ad754cf3b7

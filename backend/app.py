@@ -19,7 +19,7 @@ from backend.services.analytics_service import AnalyticsService  # noqa: E402
 from backend.services.book_service import BookService  # noqa: E402
 from backend.services.exceptions import ServiceError  # noqa: E402
 from backend.services.transaction_service import TransactionService  # noqa: E402
-from backend.utils.csv_handler import CSVStorage  # noqa: E402
+from backend.utils.sqlite_handler import SQLiteStorage  # noqa: E402
 
 FRONTEND_DIR = PROJECT_ROOT / "frontend"
 
@@ -28,7 +28,7 @@ def create_app(data_dir: Optional[Path | str] = None) -> Flask:
     """Create and configure the Flask application instance."""
     app = Flask(__name__, static_folder=str(FRONTEND_DIR), static_url_path="")
 
-    storage = CSVStorage(data_dir=data_dir)
+    storage = SQLiteStorage(data_dir=data_dir)
     storage.load_consistent_state()
 
     app.extensions["storage"] = storage

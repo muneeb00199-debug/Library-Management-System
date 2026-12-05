@@ -7,7 +7,7 @@ from datetime import date, datetime, timedelta
 from typing import Any, Dict, List, Optional
 
 from backend.services.exceptions import ConflictError, NotFoundError, ValidationError
-from backend.utils.csv_handler import CSVStorage
+from backend.utils.sqlite_handler import SQLiteStorage
 
 DEFAULT_LOAN_DAYS = 14
 ISSUE_ID_PATTERN = re.compile(r"^ISS-(\d+)$", re.IGNORECASE)
@@ -26,7 +26,7 @@ def _parse_iso_date(value: Any, field_name: str) -> date:
 class TransactionService:
     """Manages book issue and return transactions with inventory sync."""
 
-    def __init__(self, storage: CSVStorage) -> None:
+    def __init__(self, storage: SQLiteStorage) -> None:
         self.storage = storage
 
     @staticmethod

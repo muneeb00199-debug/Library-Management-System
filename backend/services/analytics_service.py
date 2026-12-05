@@ -9,13 +9,13 @@ from typing import Any, Dict, List, Tuple
 
 from backend.services.exceptions import ValidationError
 from backend.services.transaction_service import TransactionService
-from backend.utils.csv_handler import CSVStorage
+from backend.utils.sqlite_handler import SQLiteStorage
 
 
 class AnalyticsService:
     """Computes real-time dashboard metrics, inventory summaries, and exports."""
 
-    def __init__(self, storage: CSVStorage) -> None:
+    def __init__(self, storage: SQLiteStorage) -> None:
         self.storage = storage
 
     def get_most_issued_books(self, limit: int = 5) -> Dict[str, Any]:

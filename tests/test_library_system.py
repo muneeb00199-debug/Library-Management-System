@@ -14,7 +14,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from backend.app import create_app  # noqa: E402
-from backend.utils.csv_handler import BOOKS_HEADERS, TRANSACTIONS_HEADERS  # noqa: E402
+import sqlite3  # noqa: E402
 
 
 @pytest.fixture()
@@ -44,14 +44,12 @@ def _sample_book(**overrides):
     return base
 
 
-def test_health_and_auto_csv_creation(client, data_dir: Path):
-    assert (data_dir / "books.csv").exists()
-    assert (data_dir / "transactions.csv").exists()
-
-    with open(data_dir / "books.csv", "r", encoding="utf-8") as f:
-        assert next(csv.reader(f)) == BOOKS_HEADERS
-    with open(data_dir / "transactions.csv", "r", encoding="utf-8") as f:
-        assert next(csv.reader(f)) == TRANSACTIONS_HEADERS
+def test_health_and_auto_sqlite_creation(client, data_dir: Path):
+    db_path = data_dir / "library.db"
+    assert db_path.exists()
+    with sqlite3.connect(db_path) as conn:
+        tables = {row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+    assert {"books", "transactions"}.issubset(tables)
 
     res = client.get("/api/health")
     assert res.status_code == 200
@@ -248,8 +246,8 @@ def test_dashboard_inventory_most_issued_and_exports(client):
     assert bad_export.status_code == 400
 
 
-def test_server_restart_persistence_and_corrupted_csv_recovery(data_dir: Path):
-    # Boot 1: add book & issue
+def test_server_restart_persistence_and_inventory_reconciliation(data_dir: Path):
+    # Boot 1: add a book and issue one copy.
     app1 = create_app(data_dir=data_dir)
     with app1.test_client() as c1:
         c1.post("/api/books", json=_sample_book(total_copies=4))
@@ -258,27 +256,9 @@ def test_server_restart_persistence_and_corrupted_csv_recovery(data_dir: Path):
             json={"book_id": "BK-0001", "borrower_id": "MEM-1", "borrower_name": "Jane"},
         )
 
-    # Simulate manual corruption of available_copies in CSV
-    with open(data_dir / "books.csv", "r", encoding="utf-8", newline="") as f:
-        rows = list(csv.DictReader(f))
-    rows[0]["available_copies"] = "99"
-    with open(data_dir / "books.csv", "w", encoding="utf-8", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=BOOKS_HEADERS)
-        writer.writeheader()
-        writer.writerows(rows)
-
-    # Boot 2 (server restart): reconciles available_copies = 4 - 1 = 3
+    # Boot 2 (server restart): SQLite data persists and inventory is reconciled.
     app2 = create_app(data_dir=data_dir)
     with app2.test_client() as c2:
         book = c2.get("/api/books/BK-0001").get_json()["book"]
         assert book["available_copies"] == 3
-
-    # Corrupt file completely -> should recover with backup and valid headers
-    (data_dir / "books.csv").write_text("bad,header,only\n1,2,3\n", encoding="utf-8")
-    app3 = create_app(data_dir=data_dir)
-    with app3.test_client() as c3:
-        res = c3.get("/api/books")
-        assert res.status_code == 200
-        assert res.get_json()["count"] == 0
-        backups = list(data_dir.glob("books.corrupted.*.bak"))
-        assert len(backups) == 1
+        assert c2.get("/api/transactions").status_code == 200

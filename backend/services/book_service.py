@@ -7,7 +7,7 @@ from datetime import datetime
 from typing import Any, Dict, List, Optional
 
 from backend.services.exceptions import ConflictError, NotFoundError, ValidationError
-from backend.utils.csv_handler import CSVStorage
+from backend.utils.sqlite_handler import SQLiteStorage
 
 ISBN_PATTERN = re.compile(r"^(\d{9}[\dX]|\d{13})$")
 BOOK_ID_PATTERN = re.compile(r"^BK-(\d+)$", re.IGNORECASE)
@@ -32,7 +32,7 @@ def _parse_int(value: Any, field_name: str) -> int:
 class BookService:
     """Handles CRUD and search operations for library books."""
 
-    def __init__(self, storage: CSVStorage) -> None:
+    def __init__(self, storage: SQLiteStorage) -> None:
         self.storage = storage
 
     @staticmethod

@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from flask import Blueprint, Response, current_app, jsonify, request
 
 from backend.services.analytics_service import AnalyticsService
-from backend.utils.csv_handler import CSVStorage
+from backend.utils.sqlite_handler import SQLiteStorage
 
 analytics_bp = Blueprint("analytics", __name__, url_prefix="/api")
 
@@ -16,7 +16,7 @@ def _service() -> AnalyticsService:
     return current_app.extensions["analytics_service"]
 
 
-def _storage() -> CSVStorage:
+def _storage() -> SQLiteStorage:
     return current_app.extensions["storage"]
 
 
@@ -57,7 +57,7 @@ def health():
         {
             "status": "ok",
             "service": "Library Management System API",
-            "storage": "csv",
+            "storage": "sqlite",
             "books_count": len(books),
             "transactions_count": len(transactions),
             "warnings": storage.last_warnings[-5:],
